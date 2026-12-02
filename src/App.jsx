@@ -1,74 +1,67 @@
-import { useState, useEffect } from 'react'
-export default function App(){
-const rates={NGN:1,USD:1515,GBP:1930,EUR:1630,CAD:1050,AUD:980,GHS:100}
-const symbols={NGN:'NGN ',USD:'$',GBP:'£',EUR:'€',CAD:'C$',AUD:'A$',GHS:'₵'}
-const [user,setUser]=useState(()=>{ const s=localStorage.getItem('remit_user'); return s?JSON.parse(s):null })
-const [signupName,setSignupName]=useState('')
-const [signupPin,setSignupPin]=useState('')
-const [signupPin2,setSignupPin2]=useState('')
-const [logged,setLogged]=useState(false)
-const [pin,setPin]=useState('')
-const [showBalance,setShowBalance]=useState(true)
-const [page,setPage]=useState('home')
-const [currency,setCurrency]=useState('NGN')
-const [sendCurr,setSendCurr]=useState('USD')
-const [name,setName]=useState('')
-const [amount,setAmount]=useState('')
-const [phone,setPhone]=useState('')
-const [network,setNetwork]=useState('MTN')
-const [plan,setPlan]=useState('1GB - NGN 500')
-const [billType,setBillType]=useState('NEPA')
-const [billNo,setBillNo]=useState('')
-const [balance,setBalance]=useState(()=>{ const s=localStorage.getItem('remit_balance'); return s?Number(s):250000 })
-const [history,setHistory]=useState(()=>{ const s=localStorage.getItem('remit_history'); return s?JSON.parse(s):[{n:'Mum',s:'Received • Today',a:'+NGN 50,000',c:'#FFE4E6',e:'👩'},{n:'Tunde',s:'Sent • Yesterday',a:'-NGN 20,000',c:'#DBEAFE',e:'👨'}] })
-const [receipt,setReceipt]=useState(null)
-const [pendingAction,setPendingAction]=useState(null)
-const [confirmPin,setConfirmPin]=useState('')
-const [newPin,setNewPin]=useState('')
-useEffect(()=>{ localStorage.setItem('remit_balance',String(balance)) },[balance])
-useEffect(()=>{ localStorage.setItem('remit_history',JSON.stringify(history)) },[history])
-const fmt=(ngn,cur=currency)=>showBalance?symbols[cur]+(ngn/rates[cur]).toLocaleString(undefined,{maximumFractionDigits:2}):'****'
-const addHist=(n,s,a,c,e)=>setHistory([{n,s,a,c,e},...history])
-const createAccount=()=>{
-if(!signupName||signupPin.length!==4) return alert('Enter name + 4-digit PIN')
-if(signupPin!==signupPin2) return alert('PIN no match')
-const acct='90'+Math.floor(10000000+Math.random()*89999999)
-const u={name:signupName,pin:signupPin,acct}; localStorage.setItem('remit_user',JSON.stringify(u)); setUser(u); setLogged(true); alert('Welcome '+signupName+' ✅ Your Account Number na '+acct)
-}
-const login=()=>{ if(pin===user.pin){ setLogged(true); setPin('') } else alert('Wrong PIN') }
-const copyAcct=()=>{ navigator.clipboard?.writeText(user.acct); alert('Account Number copied: '+user.acct) }
-const askPin=(action)=>{ setPendingAction(()=>action); setConfirmPin(''); setPage('confirmpin') }
-const doConfirm=()=>{ if(confirmPin!==user.pin) return alert('Wrong PIN ❌'); const a=pendingAction; setPendingAction(null); setPage('home'); a() }
-const showReceipt=(title,detail,amt)=>{ setReceipt({title,detail,amt,date:new Date().toLocaleString()}); setPage('receipt') }
-const go=(amt,isSend)=>{
-const v=Number(amt); if(!name||!v||v<=0) return alert('Enter name and amount')
-const inNaira=v*rates[sendCurr]; if(isSend&&inNaira>balance) return alert('Insufficient balance')
-askPin(()=>{ setBalance(isSend?balance-inNaira:balance+inNaira); addHist(name+' • '+sendCurr,isSend?'Sent • Just now':'Received • Just now',(isSend?'-':'+')+symbols[sendCurr]+v.toLocaleString()+' (≈NGN '+inNaira.toLocaleString()+')',isSend?'#DBEAFE':'#FFE4E6',isSend?'👨':'👩'); showReceipt(isSend?'Sent Money':'Received Money',name+' • '+sendCurr,(isSend?'-':'+')+symbols[sendCurr]+v.toLocaleString()); setName(''); setAmount('') })
-}
-const pay=(title,detail,v,emoji,color)=>{
-if(!v||v<=0) return alert('Enter amount'); if(v>balance) return alert('Insufficient balance')
-askPin(()=>{ setBalance(balance-v); addHist(title,detail,'-NGN '+v.toLocaleString(),color,emoji); showReceipt(title,detail,'-NGN '+v.toLocaleString()); setPhone(''); setAmount(''); setBillNo('') })
-}
-const fundWallet=()=>{
-const v=Number(amount); if(!v||v<=0) return alert('Enter amount'); const inNaira=v*rates[sendCurr]
-askPin(()=>{ setBalance(balance+inNaira); addHist('Fund Wallet • '+sendCurr,'Funded • Just now','+'+symbols[sendCurr]+v.toLocaleString()+' (≈NGN '+inNaira.toLocaleString()+')','#DCFCE7','💰'); showReceipt('Fund Wallet',sendCurr+' • Bank Transfer','+'+symbols[sendCurr]+v.toLocaleString()); setAmount('') })
-}
-const buyAirtime=()=>{ if(!phone) return alert('Enter phone'); pay(network+' Airtime • '+phone,'Airtime • Just now',Number(amount),'📱','#E0E7FF') }
-const buyData=()=>{ if(!phone) return alert('Enter phone'); const price=Number(plan.split('NGN ')[1].replace(',','')); pay(network+' Data • '+phone,plan+' • Just now',price,'📶','#DCFCE7') }
-const payBill=()=>{ if(!billNo) return alert('Enter meter / card number'); pay(billType+' • '+billNo,'Bill Payment • Just now',Number(amount),'💡','#FEF3C7') }
-const changePin=()=>{ if(newPin.length!==4) return alert('New PIN must be 4 digits'); const u={...user,pin:newPin}; localStorage.setItem('remit_user',JSON.stringify(u)); setUser(u); setNewPin(''); alert('PIN changed ✅'); setPage('home') }
-const input={width:'100%',padding:15,borderRadius:14,border:'1px solid #E2E8F0',marginBottom:12,boxSizing:'border-box',background:'#fff'}
-const btn={width:'100%',color:'#fff',border:0,padding:16,borderRadius:16,fontWeight:700}
-const keypad=(val,set)=>['1','2','3','4','5','6','7','8','9','C','0','⌫'].map(k=>(<button key={k} onClick={()=>{ if(k==='C') set(''); else if(k==='⌫') set(val.slice(0,-1)); else if(val.length<4) set(val+k) }} style={{padding:16,borderRadius:14,border:'1px solid #E2E8F0',background:'#F6F8FB',fontSize:18,fontWeight:700}}>{k}</button>))
-if(!user) return(<div style={{background:'#00B875',minHeight:'100vh',fontFamily:'sans-serif',display:'flex',alignItems:'center',justifyContent:'center',padding:20}}><div style={{background:'#fff',borderRadius:24,padding:28,width:'100%',maxWidth:380}}><div style={{textAlign:'center'}}><div style={{width:64,height:64,borderRadius:18,background:'#00B875',color:'#fff',display:'grid',placeItems:'center',fontSize:30,fontWeight:800,margin:'0 auto'}}>R</div><h2>Create Remit Account</h2><p style={{color:'#64748B',fontSize:13}}>Create your own PIN. You go get your own Account Number.</p></div><label style={{fontSize:13,fontWeight:700}}>Your Full Name</label><input value={signupName} onChange={e=>setSignupName(e.target.value)} placeholder="e.g Oladayo Adewuyi" style={{...input,marginTop:6}}/><label style={{fontSize:13,fontWeight:700}}>Create 4-Digit PIN</label><input value={signupPin} onChange={e=>setSignupPin(e.target.value.replace(/\D/g,'').slice(0,4))} placeholder="e.g 4821" type="password" style={{...input,marginTop:6}}/><label style={{fontSize:13,fontWeight:700}}>Confirm PIN</label><input value={signupPin2} onChange={e=>setSignupPin2(e.target.value.replace(/\D/g,'').slice(0,4))} placeholder="Type am again" type="password" style={{...input,marginTop:6}}/><button onClick={createAccount} style={{...btn,background:'#00B875'}}>Create Account →</button></div></div>)
-if(!logged) return(<div style={{background:'#00B875',minHeight:'100vh',fontFamily:'sans-serif',display:'flex',alignItems:'center',justifyContent:'center',padding:20}}><div style={{background:'#fff',borderRadius:24,padding:28,width:'100%',maxWidth:360,textAlign:'center'}}><div style={{width:56,height:56,borderRadius:'50%',background:'#E6F7F0',display:'grid',placeItems:'center',fontSize:26,margin:'0 auto'}}>{user.name.charAt(0).toUpperCase()}</div><h2>Welcome back,</h2><b>{user.name}</b><p style={{color:'#64748B',fontSize:13}}>Enter YOUR PIN</p><div style={{fontSize:32,letterSpacing:12}}>{'•'.repeat(pin.length)||'----'}</div><div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:10,marginTop:12}}>{keypad(pin,setPin)}</div><button onClick={login} style={{...btn,background:'#00B875',marginTop:16}}>Unlock Wallet 🔓</button><button onClick={()=>{ if(confirm('Reset account?')){ localStorage.removeItem('remit_user'); setUser(null) } }} style={{border:0,background:'none',color:'#EF4444',marginTop:12}}>Forgot PIN? Reset Account</button></div></div>)
-if(page==='confirmpin') return(<div style={{background:'#F6F8FB',minHeight:'100vh',fontFamily:'sans-serif',padding:20,textAlign:'center'}}><button onClick={()=>setPage('home')} style={{border:0,background:'none',fontWeight:700,display:'block'}}>← Cancel</button><h2 style={{marginTop:30}}>🔒 Confirm Transaction</h2><p style={{color:'#64748B'}}>Enter your PIN to approve this payment</p><div style={{fontSize:32,letterSpacing:12,margin:'16px 0'}}>{'•'.repeat(confirmPin.length)||'----'}</div><div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:10,maxWidth:320,margin:'0 auto'}}>{keypad(confirmPin,setConfirmPin)}</div><button onClick={doConfirm} style={{...btn,background:'#00B875',maxWidth:320,marginTop:16}}>Confirm & Pay ✅</button></div>)
-if(page==='receipt') return(<div style={{background:'#F6F8FB',minHeight:'100vh',fontFamily:'sans-serif',padding:20}}><div style={{background:'#fff',borderRadius:24,padding:28,textAlign:'center',maxWidth:380,margin:'30px auto'}}><div style={{width:64,height:64,borderRadius:'50%',background:'#DCFCE7',display:'grid',placeItems:'center',fontSize:30,margin:'0 auto'}}>✓</div><h2>Transaction Successful</h2><p style={{color:'#64748B'}}>{receipt.detail}</p><div style={{fontSize:28,fontWeight:800,color:'#00B875'}}>{receipt.amt}</div><div style={{background:'#F6F8FB',borderRadius:12,padding:14,marginTop:16,textAlign:'left',fontSize:13}}><div>From: {user.name}</div><div>Account: {user.acct}</div><div>Date: {receipt.date}</div><div>Status: <b style={{color:'#00B875'}}>SUCCESS</b></div></div><button onClick={()=>setPage('home')} style={{...btn,background:'#00B875',marginTop:16}}>Done</button></div></div>)
-if(page==='profile') return(<div style={{background:'#F6F8FB',minHeight:'100vh',fontFamily:'sans-serif',padding:20}}><button onClick={()=>setPage('home')} style={{border:0,background:'none',fontWeight:700}}>← Back</button><h2>My Profile</h2><div style={{background:'#fff',borderRadius:16,padding:20}}><div style={{width:60,height:60,borderRadius:'50%',background:'#00B875',color:'#fff',display:'grid',placeItems:'center',fontSize:26,fontWeight:800}}>{user.name.charAt(0).toUpperCase()}</div><h3>{user.name}</h3><p>Account Number: <b>{user.acct}</b> <button onClick={copyAcct} style={{border:0,background:'#E6F7F0',borderRadius:8,padding:'4px 8px',fontWeight:700}}>Copy</button></p><p>Balance: {showBalance?'NGN '+balance.toLocaleString():'****'}</p><hr/><label style={{fontWeight:700,fontSize:13}}>Change PIN</label><input value={newPin} onChange={e=>setNewPin(e.target.value.replace(/\D/g,'').slice(0,4))} placeholder="New 4-digit PIN" type="password" style={{...input,marginTop:8}}/><button onClick={changePin} style={{...btn,background:'#00B875'}}>Change PIN</button><button onClick={()=>{ if(confirm('Reset account?')){ localStorage.removeItem('remit_user'); setUser(null); setLogged(false) } }} style={{...btn,background:'#EF4444',marginTop:10}}>Delete / Reset Account</button></div></div>)
-if(page==='all') return(<div style={{background:'#F6F8FB',minHeight:'100vh',fontFamily:'sans-serif',padding:20}}><button onClick={()=>setPage('home')} style={{border:0,background:'none',fontWeight:700}}>← Back</button><h2>All Transactions</h2>{history.map((x,i)=>(<div key={i} style={{background:'#fff',borderRadius:16,padding:14,display:'flex',gap:12,margin:'10px 0'}}><div style={{width:44,height:44,borderRadius:'50%',background:x.c,display:'grid',placeItems:'center'}}>{x.e}</div><div style={{flex:1}}><b>{x.n}</b><div style={{fontSize:12,color:'#64748B'}}>{x.s}</div></div><b style={{fontSize:13}}>{x.a}</b></div>))}</div>)
-if(page==='fund') return(<div style={{background:'#F6F8FB',minHeight:'100vh',fontFamily:'sans-serif',padding:20}}><button onClick={()=>setPage('home')} style={{border:0,background:'none',fontWeight:700}}>← Back</button><h2>💰 Fund Wallet</h2><div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr 1fr',gap:8,marginBottom:12}}>{Object.keys(rates).map(k=>(<button key={k} onClick={()=>setSendCurr(k)} style={{padding:10,borderRadius:10,border:'1px solid #E2E8F0',background:sendCurr===k?'#00B875':'#fff',color:sendCurr===k?'#fff':'#000',fontWeight:700}}>{k}</button>))}</div><input value={amount} onChange={e=>setAmount(e.target.value)} type="number" placeholder={'Amount in '+sendCurr} style={input}/>{amount&&<p style={{color:'#00B875',fontWeight:700}}>You go get: NGN {(Number(amount)*rates[sendCurr]).toLocaleString()}</p>}<button onClick={fundWallet} style={{...btn,background:'#00B875'}}>Fund Wallet</button></div>)
-if(page==='airtime') return(<div style={{background:'#F6F8FB',minHeight:'100vh',fontFamily:'sans-serif',padding:20}}><button onClick={()=>setPage('home')} style={{border:0,background:'none',fontWeight:700}}>← Back</button><h2>📱 Airtime</h2><div style={{display:'flex',gap:8,margin:'12px 0'}}>{['MTN','Glo','Airtel','9mobile'].map(n=>(<button key={n} onClick={()=>setNetwork(n)} style={{flex:1,padding:12,borderRadius:12,border:'1px solid #E2E8F0',background:network===n?'#00B875':'#fff',color:network===n?'#fff':'#000',fontWeight:700}}>{n}</button>))}</div><input value={phone} onChange={e=>setPhone(e.target.value)} placeholder="Phone number" style={input}/><input value={amount} onChange={e=>setAmount(e.target.value)} type="number" placeholder="Amount in Naira" style={input}/><button onClick={buyAirtime} style={{...btn,background:'#00B875'}}>Buy Airtime</button></div>)
-if(page==='data') return(<div style={{background:'#F6F8FB',minHeight:'100vh',fontFamily:'sans-serif',padding:20}}><button onClick={()=>setPage('home')} style={{border:0,background:'none',fontWeight:700}}>← Back</button><h2>📶 Data</h2><div style={{display:'flex',gap:8,margin:'12px 0'}}>{['MTN','Glo','Airtel','9mobile'].map(n=>(<button key={n} onClick={()=>setNetwork(n)} style={{flex:1,padding:12,borderRadius:12,border:'1px solid #E2E8F0',background:network===n?'#00B875':'#fff',color:network===n?'#fff':'#000',fontWeight:700}}>{n}</button>))}</div><input value={phone} onChange={e=>setPhone(e.target.value)} placeholder="Phone number" style={input}/><div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8,marginBottom:20}}>{['500MB - NGN 200','1GB - NGN 500','2GB - NGN 1,000','5GB - NGN 2,500','10GB - NGN 5,000','20GB - NGN 9,000'].map(p=>(<button key={p} onClick={()=>setPlan(p)} style={{padding:14,borderRadius:12,border:'1px solid #E2E8F0',background:plan===p?'#00B875':'#fff',color:plan===p?'#fff':'#000',fontWeight:700}}>{p}</button>))}</div><button onClick={buyData} style={{...btn,background:'#00B875'}}>Buy {plan}</button></div>)
-if(page==='bills') return(<div style={{background:'#F6F8FB',minHeight:'100vh',fontFamily:'sans-serif',padding:20}}><button onClick={()=>setPage('home')} style={{border:0,background:'none',fontWeight:700}}>← Back</button><h2>💡 Bills</h2><div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8,margin:'12px 0'}}>{['NEPA','DSTV','GOTV','Startimes','Water','Internet'].map(b=>(<button key={b} onClick={()=>setBillType(b)} style={{padding:14,borderRadius:12,border:'1px solid #E2E8F0',background:billType===b?'#00B875':'#fff',color:billType===b?'#fff':'#000',fontWeight:700}}>{b}</button>))}</div><input value={billNo} onChange={e=>setBillNo(e.target.value)} placeholder="Meter / Card number" style={input}/><input value={amount} onChange={e=>setAmount(e.target.value)} type="number" placeholder="Amount" style={input}/><button onClick={payBill} style={{...btn,background:'#00B875'}}>Pay {billType}</button></div>)
-if(page!=='home') return(<div style={{background:'#F6F8FB',minHeight:'100vh',fontFamily:'sans-serif',padding:20}}><button onClick={()=>setPage('home')} style={{border:0,background:'none',fontWeight:700}}>← Back</button><h2>{page==='send'?'🌍 Send Abroad':'💵 Receive From Abroad'}</h2><div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr 1fr',gap:8,marginBottom:12}}>{Object.keys(rates).map(k=>(<button key={k} onClick={()=>setSendCurr(k)} style={{padding:10,borderRadius:10,border:'1px solid #E2E8F0',background:sendCurr===k?'#00B875':'#fff',color:sendCurr===k?'#fff':'#000',fontWeight:700}}>{k}</button>))}</div><div style={{background:'#E6F7F0',padding:12,borderRadius:12,marginBottom:12,fontWeight:700}}>1 {sendCurr} = NGN {rates[sendCurr].toLocaleString()}</div><input value={name} onChange={e=>setName(e.target.value)} placeholder={page==='send'?'Receiver Name':'Sender Name'} style={input}/><input value={amount} onChange={e=>setAmount(e.target.value)} type="number" placeholder={'Amount in '+sendCurr} style={input}/>{amount&&<p style={{color:'#00B875',fontWeight:700}}>≈ NGN {(Number(amount)*rates[sendCurr]).toLocaleString()}</p>}<button onClick={()=>go(amount,page==='send')} style={{...btn,background:'#00B875'}}>{page==='send'?'Send':'Receive'} {amount?symbols[sendCurr]+Number(amount).toLocaleString():'0'}</button></div>)
-return(<div style={{background:'#F6F8FB',minHeight:'100vh',fontFamily:'sans-serif',paddingBottom:40}}><div style={{background:'#00B875',padding:'20px 20px 50px',borderRadius:'0 0 28px 28px',color:'#fff'}}><div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}><button onClick={()=>setPage('profile')} style={{border:0,background:'none',display:'flex',gap:10,alignItems:'center',color:'#fff'}}><div style={{width:40,height:40,borderRadius:'50%',background:'#fff',color:'#00B875',display:'grid',placeItems:'center',fontWeight:800}}>{user.name.charAt(0).toUpperCase()}</div><div style={{textAlign:'left'}}><div style={{fontSize:12,opacity:0.9}}>Hello,</div><b>{user.name} 👋</b></div></button><div style={{display:'flex',gap:12}}><span>🔔</span><button onClick={()=>{ setLogged(false); setPage('home') }} style={{border:0,background:'rgba(255,255,255,0.2)',color:'#fff',borderRadius:10,padding:'6px 10px'}}>🔒</button></div></div><div style={{textAlign:'center',marginTop:18}}><div style={{fontSize:13,opacity:0.9}}>Total Balance • <select value={currency} onChange={e=>setCurrency(e.target.value)} style={{background:'#fff',border:0,borderRadius:8,padding:'2px 6px',fontWeight:700,color:'#00B875'}}>{Object.keys(rates).map(k=>(<option key={k}>{k}</option>))}</select> <button onClick={()=>setShowBalance(!showBalance)} style={{border:0,background:'rgba(255,255,255,0.2)',color:'#fff',borderRadius:8,padding:'2px 8px'}}>{showBalance?'👁️':'🙈'}</button></div><div style={{fontSize:36,fontWeight:800,margin:'6px 0'}}>{fmt(balance,currency)}</div><div style={{fontSize:12,opacity:0.9}}>{showBalance?'≈ NGN '+balance.toLocaleString()+' • 1 USD = NGN 1,515':'Balance hidden'}</div><button onClick={copyAcct} style={{border:0,background:'rgba(255,255,255,0.2)',color:'#fff',borderRadius:20,padding:'6px 12px',marginTop:10,fontSize:12}}>Account: {user.acct} 📋 Tap to Copy</button></div></div><div style={{margin:'-30px 20px 0',background:'#fff',borderRadius:20,padding:16,boxShadow:'0 4px 20px rgba(0,0,0,0.08)'}}><div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr 1fr',gap:8,textAlign:'center'}}>{[{t:'Send',e:'↗',p:'send'},{t:'Receive',e:'↓',p:'receive'},{t:'Fund',e:'💰',p:'fund'},{t:'Profile',e:'👤',p:'profile'}].map(x=>(<button key={x.t} onClick={()=>setPage(x.p)} style={{border:0,background:'none'}}><div style={{width:48,height:48,borderRadius:'50%',background:'#E6F7F0',display:'grid',placeItems:'center',fontSize:20,margin:'0 auto'}}>{x.e}</div><div style={{fontSize:12,fontWeight:700,marginTop:6}}>{x.t}</div></button>))}</div></div><div style={{padding:'18px 20px 0'}}><b>Quick Services</b><div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr 1fr',gap:12,marginTop:12}}>{[{t:'Airtime',e:'📱',p:'airtime',c:'#F3E8FF'},{t:'Data',e:'📶',p:'data',c:'#DCFCE7'},{t:'Bills',e:'💡',p:'bills',c:'#FEF3C7'},{t:'Abroad',e:'🌍',p:'send',c:'#DBEAFE'}].map(x=>(<button key={x.t} onClick={()=>setPage(x.p)} style={{border:0,background:'#fff',borderRadius:16,padding:'14px 6px'}}><div style={{width:44,height:44,borderRadius:14,background:x.c,display:'grid',placeItems:'center',fontSize:20,margin:'0 
+import { useState, useEffect } from "react";
+
+const COUNTRIES = [
+  { code: "NG", name: "Nigeria", currency: "NGN", symbol: "₦", flag: "🇳🇬", rate: 1 },
+  { code: "US", name: "USA", currency: "USD", symbol: "$", flag: "🇺🇸", rate: 1500 },
+  { code: "GB", name: "UK", currency: "GBP", symbol: "£", flag: "🇬🇧", rate: 1900 },
+  { code: "GH", name: "Ghana", currency: "GHS", symbol: "₵", flag: "🇬🇭", rate: 100 },
+  { code: "KE", name: "Kenya", currency: "KES", symbol: "KSh", flag: "🇰🇪", rate: 11 },
+  { code: "CA", name: "Canada", currency: "CAD", symbol: "$", flag: "🇨🇦", rate: 1100 },
+  { code: "EU", name: "Europe", currency: "EUR", symbol: "€", flag: "🇪🇺", rate: 1650 },
+];
+
+const BTC_PRICE_NGN = 150000000; // 1 BTC ~ ₦150M - live price later from API
+
+export default function App() {
+  const [pin, setPin] = useState(localStorage.getItem("remit_pin") || "");
+  const [enteredPin, setEnteredPin] = useState("");
+  const [isLocked, setIsLocked] = useState(!!localStorage.getItem("remit_pin"));
+  const [showSetPin, setShowSetPin] = useState(false);
+
+  const [country, setCountry] = useState(COUNTRIES[0]);
+  const [balances, setBalances] = useState(() => {
+    const saved = localStorage.getItem("remit_balances");
+    return saved ? JSON.parse(saved) : { NGN: 205100, USD: 165, GBP: 130, GHS: 0, KES: 0, CAD: 0, EUR: 0 };
+  });
+  const [transactions, setTransactions] = useState(() => {
+    const saved = localStorage.getItem("remit_tx");
+    return saved ? JSON.parse(saved) : [
+      { id: 1, title: "Fund Wallet", amount: 5000, type: "in", curr: "NGN", date: "Today" },
+      { id: 2, title: "Send to Adewuyi", amount: 50000, type: "out", curr: "NGN", date: "Today" },
+    ];
+  });
+
+  const [screen, setScreen] = useState("home");
+  const [amount, setAmount] = useState("");
+  const [recipient, setRecipient] = useState("");
+  const [fromCountry, setFromCountry] = useState(COUNTRIES[1]);
+  const [toCountry, setToCountry] = useState(COUNTRIES[0]);
+  const [btcAmount, setBtcAmount] = useState("");
+
+  useEffect(() => {
+    localStorage.setItem("remit_balances", JSON.stringify(balances));
+    localStorage.setItem("remit_tx", JSON.stringify(transactions));
+  }, [balances, transactions]);
+
+  const balance = balances[country.currency] || 0;
+
+  function addTx(title, amt, type, curr) {
+    setTransactions([{ id: Date.now(), title, amount: amt, type, curr, date: "Today" }, ...transactions]);
+  }
+
+  function handleFund() {
+    const amt = Number(amount);
+    if (!amt) return alert("Enter amount");
+    setBalances({ ...balances, [country.currency]: balance + amt });
+    addTx(`Fund Wallet - ${country.flag} ${country.currency}`, amt, "in", country.currency);
+    setAmount(""); setScreen("home");
+  }
+
+  function handleSend() {
+    const amt = Number(amount);
+    if (!amt || !recipient) return alert("Enter amount + recipient");
+    if (amt > balance) return alert("Insufficient balance");
+    setBalances({ ...balances, [country.currency]: balance - amt });
+    addTx(`Send to ${recipient} - ${country.flag}`, amt, "out", country.currency);
+    setAmount(""); setRecipient(""); setScreen("home");
+  }
