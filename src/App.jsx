@@ -76,7 +76,12 @@ export default function App() {
   setRecipient("");
   setShowSandwave(false);
   }
-    addTx(`BTC Convert ${btc} BTC`, nairaValue, "in", "NGN");
+    // --- BTC ---
+function handleBtc() {
+  const btc = Number(btcAmount);
+  if (!btc) return alert("Enter BTC amount");
+  const nairaValue = Math.round(btc * 150000000);
+  setBalances({...balances, NGN: balances.NGN + nairaValue});addTx(`BTC Convert ${btc} BTC`, nairaValue, "in", "NGN");
     setBtcAmount(""); setScreen("home");
   }
 
