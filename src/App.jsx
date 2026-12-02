@@ -66,23 +66,16 @@ export default function App() {
     setAmount(""); setRecipient(""); setScreen("home");
     // --- SANDWAVE SEND ---
   function handleSandwave() {
-    const amt = Number(amount);
-    if (!amt || !recipient) return alert("Enter amount + recipient");
-    if (amt > (balances[fromCountry.currency] || 0)) return alert("Insufficient " + fromCountry.currency);
-    const converted = Math.round((amt * fromCountry.rate) / toCountry.rate);
-    setBalances({
-      ...balances,
-      [fromCountry.currency]: balances[fromCountry.currency] - amt,
-      [toCountry.currency]: (balances[toCountry.currency] || 0) + converted,
-    });
-    addTx(`Sandwave ${fromCountry.flag}→${toCountry.flag} to ${recipient}`, amt, "out", fromCountry.currency);
-    setAmount(""); setRecipient(""); setScreen("home");
-  }  // --- BTC CONVERT ---
-  function handleBtc() {
-    const btc = Number(btcAmount);
-    if (!btc) return alert("Enter BTC amount");
-    const nairaValue = Math.round(btc * BTC_PRICE_NGN);
-    setBalances({ ...balances, NGN: balances.NGN + nairaValue });
+  const amt = Number(sandAmount);
+  if (!amt || !recipient) return alert("Enter amount and recipient");
+  if (amt > (balances[fromCountry.currency] || 0)) return alert("Insufficient " + fromCountry.currency);
+  const converted = Math.round((amt * fromCountry.rate) / toCountry.rate);
+  setBalances({...balances, [fromCountry.currency]: balances[fromCountry.currency] - amt, [toCountry.currency]: (balances[toCountry.currency] || 0) + converted});
+  addTx("Sandwave " + fromCountry.flag + " to " + toCountry.flag + " to " + recipient, amt, "out", fromCountry.currency);
+  setSandAmount("");
+  setRecipient("");
+  setShowSandwave(false);
+  }
     addTx(`BTC Convert ${btc} BTC`, nairaValue, "in", "NGN");
     setBtcAmount(""); setScreen("home");
   }
