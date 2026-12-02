@@ -95,4 +95,42 @@ export default function App() {
     setBalances({ ...balances, [country.currency]: balance - amt });
     addTx(`${title} - ${country.flag}`, amt, "out", country.currency);
     setAmount(""); setScreen("home");
+  }  // --- PIN LOCK SCREEN ---
+  if (isLocked) {
+    return (
+      <div className="min-h-screen bg-black text-white flex flex-col items-center justify-center p-6">
+        <h1 className="text-3xl font-bold mb-2">🔒 Remit Wallet</h1>
+        <p className="text-gray-400 mb-6">Enter PIN to unlock</p>
+        <input type="password" value={enteredPin} onChange={(e) => setEnteredPin(e.target.value)} placeholder="Enter PIN" className="bg-zinc-800 p-4 rounded-xl text-center text-2xl w-full max-w-xs mb-4" />
+        <button onClick={() => { if (enteredPin === pin) setIsLocked(false); else alert("Wrong PIN"); }} className="bg-white text-black px-8 py-3 rounded-xl font-bold w-full max-w-xs">Unlock</button>
+      </div>
+    );
   }
+
+  return (
+    <div className="min-h-screen bg-black text-white p-4 max-w-md mx-auto">
+      <div className="flex gap-2 overflow-x-auto pb-2">
+        {COUNTRIES.map((c) => (
+          <button key={c.code} onClick={() => setCountry(c)} className={`px-3 py-2 rounded-full text-sm ${country.code === c.code ? "bg-white text-black font-bold" : "bg-zinc-800"}`}>
+            {c.flag} {c.name}
+          </button>
+        ))}
+      </div>
+
+      <div className="bg-zinc-900 rounded-2xl p-5 mt-3">
+        <p className="text-gray-400 text-sm">Total Balance - {country.flag} {country.name}</p>
+        <h1 className="text-4xl font-bold mt-1">{country.symbol}{balance.toLocaleString()}</h1>
+        <p className="text-gray-400 text-sm mt-1">{country.currency} Wallet</p>
+        <div className="flex gap-2 mt-4">
+          <button onClick={() => setScreen("fund")} className="flex-1 bg-white text-black py-3 rounded-xl font-bold">Fund Wallet</button>
+          <button onClick={() => setScreen("send")} className="flex-1 bg-zinc-800 py-3 rounded-xl font-bold">Send Money</button>
+        </div>
+        <div className="flex gap-2 mt-2">
+          <button onClick={() => setScreen("sandwave")} className="flex-1 bg-orange-500 py-3 rounded-xl font-bold">🌊 Sandwave Send</button>
+          <button onClick={() => setScreen("btc")} className="flex-1 bg-yellow-500 text-black py-3 rounded-xl font-bold">₿ BTC Convert</button>
+        </div>
+        <div className="flex gap-2 mt-2">
+          <button onClick={() => setScreen("vtu")} className="flex-1 bg-zinc-800 py-3 rounded-xl">📱 Airtime / Data / Bills</button>
+          <button onClick={() => { const p = prompt("Set new 4-digit PIN"); if (p) { setPin(p); localStorage.setItem("remit_pin", p); setIsLocked(true); alert("PIN set!"); } }} className="flex-1 bg-zinc-800 py-3 rounded-xl">🔒 Set PIN</button>
+        </div>
+      </div>
