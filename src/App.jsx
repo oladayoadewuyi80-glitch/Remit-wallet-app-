@@ -1,61 +1,59 @@
 import { useState } from 'react'
 
 export default function App() {
-  const [balance, setBalance] = useState(250000)
-  const [page, setPage] = useState('home')
-  const [amount, setAmount] = useState('')
-  const [recipient, setRecipient] = useState('')
-
-  const sendMoney = () => {
-    if (!amount || !recipient) return alert('Fill amount and recipient')
-    const amt = Number(amount)
-    if (amt > balance) return alert('Not enough balance')
-    setBalance(balance - amt)
-    alert(`Sent ₦${amt.toLocaleString()} to ${recipient}!`)
-    setAmount(''); setRecipient(''); setPage('home')
-  }
-
   return (
-    <div style={{maxWidth:420,margin:'0 auto',fontFamily:'sans-serif',padding:16,background:'#f8f9fa',minHeight:'100vh'}}>
-      <div style={{background:'#0a2540',color:'white',padding:20,borderRadius:16}}>
-        <h2 style={{margin:0}}>Remit Wallet</h2>
-        <p style={{opacity:0.8}}>Hello, Oladayo 👋</p>
-        <p style={{fontSize:13,opacity:0.7}}>Total Balance</p>
-        <h1 style={{margin:'5px 0'}}>₦{balance.toLocaleString()}</h1>
-        <p>USD $165.00 • GBP £130.00</p>
+    <div style={{ background: '#F6F8FB', minHeight: '100vh', fontFamily: 'Inter, system-ui, sans-serif', paddingBottom: 40 }}>
+      {/* Header */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px 20px 10px' }}>
+        <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+          <div style={{ width: 38, height: 38, borderRadius: 12, background: '#0F2A5A', color: '#fff', display: 'grid', placeItems: 'center', fontWeight: 800 }}>R</div>
+          <div>
+            <div style={{ fontWeight: 800, fontSize: 17, color: '#0F172A' }}>Remit Wallet</div>
+            <div style={{ fontSize: 12, color: '#64748B' }}>Hello, Oladayo 👋</div>
+          </div>
+        </div>
+        <div style={{ width: 38, height: 38, borderRadius: '50%', background: '#E0E7FF', display: 'grid', placeItems: 'center', fontSize: 18 }}>🔔</div>
       </div>
 
-      {page === 'home' && (
-        <div>
-          <div style={{display:'flex',gap:10,marginTop:16}}>
-            <button onClick={()=>setPage('send')} style={{flex:1,padding:14,background:'#635bff',color:'white',border:'none',borderRadius:12,fontWeight:'bold'}}>Send Money</button>
-            <button onClick={()=>setPage('receive')} style={{flex:1,padding:14,background:'white',border:'1px solid #ddd',borderRadius:12,fontWeight:'bold'}}>Receive</button>
+      {/* Balance Card */}
+      <div style={{ margin: '14px 20px', background: 'linear-gradient(135deg, #0F2A5A, #1E4ED8)', borderRadius: 24, padding: 22, color: '#fff', boxShadow: '0 12px 30px rgba(15,42,90,0.25)' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', opacity: 0.85, fontSize: 13 }}>
+          <span>Total Balance</span><span>••• 👁️</span>
+        </div>
+        <div style={{ fontSize: 38, fontWeight: 800, margin: '10px 0 16px' }}>₦250,000</div>
+        <div style={{ display: 'flex', gap: 10 }}>
+          <div style={{ flex: 1, background: 'rgba(255,255,255,0.15)', borderRadius: 14, padding: '10px 12px' }}>
+            <div style={{ fontSize: 11, opacity: 0.8 }}>USD</div><div style={{ fontWeight: 700 }}>$165.00</div>
           </div>
-          <h3>Recent Activity</h3>
-          <div style={{background:'white',padding:14,borderRadius:12,marginBottom:8}}>Mum - Lagos • +₦50,000 • Today</div>
-          <div style={{background:'white',padding:14,borderRadius:12,marginBottom:8}}>Tunde - London • -₦20,000 • Yesterday</div>
-          <div style={{background:'white',padding:14,borderRadius:12}}>Exchange: ₦1,520 / $1 • Live Rate</div>
+          <div style={{ flex: 1, background: 'rgba(255,255,255,0.15)', borderRadius: 14, padding: '10px 12px' }}>
+            <div style={{ fontSize: 11, opacity: 0.8 }}>GBP</div><div style={{ fontWeight: 700 }}>£130.00</div>
+          </div>
         </div>
-      )}
+      </div>
 
-      {page === 'send' && (
-        <div style={{background:'white',padding:16,borderRadius:12,marginTop:16}}>
-          <h3>Send Money</h3>
-          <input value={recipient} onChange={e=>setRecipient(e.target.value)} placeholder="Recipient name / account" style={{width:'100%',padding:12,marginBottom:10,borderRadius:8,border:'1px solid #ddd'}} />
-          <input value={amount} onChange={e=>setAmount(e.target.value)} type="number" placeholder="Amount in Naira" style={{width:'100%',padding:12,marginBottom:10,borderRadius:8,border:'1px solid #ddd'}} />
-          <button onClick={sendMoney} style={{width:'100%',padding:14,background:'#635bff',color:'white',border:'none',borderRadius:12,fontWeight:'bold'}}>Send Now</button>
-          <button onClick={()=>setPage('home')} style={{width:'100%',padding:10,marginTop:8,background:'none',border:'none'}}>Back</button>
-        </div>
-      )}
+      {/* Buttons */}
+      <div style={{ display: 'flex', gap: 12, padding: '0 20px' }}>
+        <button style={{ flex: 1, background: '#2563EB', color: '#fff', border: 0, padding: 15, borderRadius: 16, fontWeight: 700, fontSize: 15 }}>↗ Send Money</button>
+        <button style={{ flex: 1, background: '#fff', color: '#0F172A', border: '1px solid #E2E8F0', padding: 15, borderRadius: 16, fontWeight: 700, fontSize: 15 }}>↓ Receive</button>
+      </div>
 
-      {page === 'receive' && (
-        <div style={{background:'white',padding:16,borderRadius:12,marginTop:16,textAlign:'center'}}>
-          <h3>Receive Money</h3>
-          <p>Your account: <b>OLADAYO - 803 123 4567</b></p>
-          <p>Share this to receive from UK / US</p>
-          <button onClick={()=>setPage('home')} style={{padding:10,background:'#635bff',color:'white',border:'none',borderRadius:8}}>Back Home</button>
+      {/* Recent Activity */}
+      <div style={{ padding: '22px 20px 0' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 12 }}>
+          <b style={{ fontSize: 16 }}>Recent Activity</b><span style={{ color: '#2563EB', fontSize: 13, fontWeight: 600 }}>See all</span>
         </div>
-      )}
+        {[
+          { n: 'Mum', s: 'Received • Today', a: '+₦50,000', c: '#FFE4E6', e: '👩' },
+          { n: 'Tunde', s: 'Sent • Yesterday', a: '-₦20,000', c: '#DBEAFE', e: '👨' },
+          { n: 'Exchange rate', s: '₦1,500 / $1', a: 'Live', c: '#DCFCE7', e: '💱' },
+        ].map(x => (
+          <div key={x.n} style={{ background: '#fff', borderRadius: 16, padding: 14, display: 'flex', alignItems: 'center', gap: 12, marginBottom: 10, boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
+            <div style={{ width: 44, height: 44, borderRadius: '50%', background: x.c, display: 'grid', placeItems: 'center', fontSize: 20 }}>{x.e}</div>
+            <div style={{ flex: 1 }}><div style={{ fontWeight: 700 }}>{x.n}</div><div style={{ fontSize: 12, color: '#64748B' }}>{x.s}</div></div>
+            <b>{x.a}</b>
+          </div>
+        ))}
+      </div>
     </div>
   )
-                                                                                                                            }
+            }
