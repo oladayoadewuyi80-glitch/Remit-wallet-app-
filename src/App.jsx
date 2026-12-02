@@ -65,3 +65,5 @@ export default function App() {
     addTx(`Send to ${recipient} - ${country.flag}`, amt, "out", country.currency);
     setAmount(""); setRecipient(""); setScreen("home");
   }
+Part 1 on top
+Part 2 for bottom
