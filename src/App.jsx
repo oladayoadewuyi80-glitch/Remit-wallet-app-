@@ -64,6 +64,17 @@ export default function App() {
     setBalances({ ...balances, [country.currency]: balance - amt });
     addTx(`Send to ${recipient} - ${country.flag}`, amt, "out", country.currency);
     setAmount(""); setRecipient(""); setScreen("home");
+    // --- SANDWAVE SEND ---
+  function handleSandwave() {
+    const amt = Number(amount);
+    if (!amt || !recipient) return alert("Enter amount + recipient");
+    if (amt > (balances[fromCountry.currency] || 0)) return alert("Insufficient " + fromCountry.currency);
+    const converted = Math.round((amt * fromCountry.rate) / toCountry.rate);
+    setBalances({
+      ...balances,
+      [fromCountry.currency]: balances[fromCountry.currency] - amt,
+      [toCountry.currency]: (balances[toCountry.currency] || 0) + converted,
+    });
+    addTx(`Sandwave ${fromCountry.flag}→${toCountry.flag} to ${recipient}`, amt, "out", fromCountry.currency);
+    setAmount(""); setRecipient(""); setScreen("home");
   }
-Part 1 on top
-Part 2 for bottom
