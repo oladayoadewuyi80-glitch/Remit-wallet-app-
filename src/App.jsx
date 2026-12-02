@@ -134,3 +134,24 @@ export default function App() {
           <button onClick={() => { const p = prompt("Set new 4-digit PIN"); if (p) { setPin(p); localStorage.setItem("remit_pin", p); setIsLocked(true); alert("PIN set!"); } }} className="flex-1 bg-zinc-800 py-3 rounded-xl">🔒 Set PIN</button>
         </div>
       </div>
+      {screen !== "home" && (
+        <div className="bg-zinc-900 rounded-2xl p-5 mt-3">
+          {screen === "fund" && (<><h2 className="font-bold text-lg">Fund {country.flag} Wallet</h2><input value={amount} onChange={(e) => setAmount(e.target.value)} type="number" placeholder="Amount" className="w-full bg-zinc-800 p-3 rounded-xl mt-3" /><button onClick={handleFund} className="w-full bg-white text-black py-3 rounded-xl font-bold mt-3">Fund Now</button></>)}
+          {screen === "send" && (<><h2 className="font-bold text-lg">Send Money</h2><input value={recipient} onChange={(e) => setRecipient(e.target.value)} placeholder="Recipient name" className="w-full bg-zinc-800 p-3 rounded-xl mt-3" /><input value={amount} onChange={(e) => setAmount(e.target.value)} type="number" placeholder="Amount" className="w-full bg-zinc-800 p-3 rounded-xl mt-3" /><button onClick={handleSend} className="w-full bg-white text-black py-3 rounded-xl font-bold mt-3">Send</button></>)}
+          {screen === "sandwave" && (<><h2 className="font-bold text-lg">🌊 Sandwave Send</h2><select value={fromCountry.code} onChange={(e) => setFromCountry(COUNTRIES.find((c) => c.code === e.target.value))} className="w-full bg-zinc-800 p-3 rounded-xl mt-3">{COUNTRIES.map((c) => (<option key={c.code} value={c.code}>{c.flag} {c.name}</option>))}</select><select value={toCountry.code} onChange={(e) => setToCountry(COUNTRIES.find((c) => c.code === e.target.value))} className="w-full bg-zinc-800 p-3 rounded-xl mt-3">{COUNTRIES.map((c) => (<option key={c.code} value={c.code}>{c.flag} {c.name}</option>))}</select><input value={recipient} onChange={(e) => setRecipient(e.target.value)} placeholder="Recipient" className="w-full bg-zinc-800 p-3 rounded-xl mt-3" /><input value={amount} onChange={(e) => setAmount(e.target.value)} type="number" placeholder="Amount" className="w-full bg-zinc-800 p-3 rounded-xl mt-3" /><button onClick={handleSandwave} className="w-full bg-orange-500 py-3 rounded-xl font-bold mt-3">Send via Sandwave</button></>)}
+          {screen === "btc" && (<><h2 className="font-bold text-lg">₿ BTC to Naira</h2><p className="text-sm text-gray-400 mt-1">1 BTC = ₦{BTC_PRICE_NGN.toLocaleString()}</p><input value={btcAmount} onChange={(e) => setBtcAmount(e.target.value)} type="number" placeholder="0.001 BTC" className="w-full bg-zinc-800 p-3 rounded-xl mt-3" /><button onClick={handleBtc} className="w-full bg-yellow-500 text-black py-3 rounded-xl font-bold mt-3">Convert Now</button></>)}
+          {screen === "vtu" && (<><h2 className="font-bold text-lg">VTU - {country.flag}</h2><input value={amount} onChange={(e) => setAmount(e.target.value)} type="number" placeholder="Amount" className="w-full bg-zinc-800 p-3 rounded-xl mt-3" /><div className="grid grid-cols-2 gap-2 mt-3"><button onClick={() => handleVtu("MTN Airtime")} className="bg-zinc-800 py-3 rounded-xl">MTN Airtime</button><button onClick={() => handleVtu("MTN Data")} className="bg-zinc-800 py-3 rounded-xl">MTN Data</button><button onClick={() => handleVtu("Airtel Airtime")} className="bg-zinc-800 py-3 rounded-xl">Airtel Airtime</button><button onClick={() => handleVtu("NEPA Bill")} className="bg-zinc-800 py-3 rounded-xl">NEPA Bill</button></div></>)}
+          <button onClick={() => setScreen("home")} className="w-full text-gray-400 py-2 mt-3 text-sm">← Back</button>
+        </div>
+      )}
+
+      <h2 className="font-bold mt-5 mb-2">Recent Activity</h2>
+      {transactions.map((t) => (
+        <div key={t.id} className="bg-zinc-900 p-3 rounded-xl flex justify-between mb-2">
+          <span>{t.title}</span>
+          <span className={t.type === "in" ? "text-green-400" : "text-red-400"}>{t.type === "in" ? "+" : "-"}{t.amount.toLocaleString()} {t.curr}</span>
+        </div>
+      ))}
+    </div>
+  );
+  }
