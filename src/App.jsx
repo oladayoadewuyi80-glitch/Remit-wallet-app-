@@ -77,4 +77,22 @@ export default function App() {
     });
     addTx(`Sandwave ${fromCountry.flag}→${toCountry.flag} to ${recipient}`, amt, "out", fromCountry.currency);
     setAmount(""); setRecipient(""); setScreen("home");
+  }  // --- BTC CONVERT ---
+  function handleBtc() {
+    const btc = Number(btcAmount);
+    if (!btc) return alert("Enter BTC amount");
+    const nairaValue = Math.round(btc * BTC_PRICE_NGN);
+    setBalances({ ...balances, NGN: balances.NGN + nairaValue });
+    addTx(`BTC Convert ${btc} BTC`, nairaValue, "in", "NGN");
+    setBtcAmount(""); setScreen("home");
+  }
+
+  // --- VTU ---
+  function handleVtu(title) {
+    const amt = Number(amount);
+    if (!amt) return alert("Enter amount");
+    if (amt > balance) return alert("Insufficient balance");
+    setBalances({ ...balances, [country.currency]: balance - amt });
+    addTx(`${title} - ${country.flag}`, amt, "out", country.currency);
+    setAmount(""); setScreen("home");
   }
